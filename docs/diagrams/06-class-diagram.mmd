@@ -1,0 +1,173 @@
+classDiagram
+    direction TD
+
+    class Product {
+        +int id
+        +string name
+        +ProductType type
+        +string description
+        +string model_file
+        +ColorOption[] colors
+        +SizeOption[] sizes
+        +MeshShape shape
+    }
+
+    class ColorOption {
+        +string name
+        +string hex
+    }
+
+    class SizeOption {
+        +string id
+        +string label
+        +int w
+        +int h
+    }
+
+    class MeshShape {
+        +float depthRatio
+        +float bulge
+        +float topPinch
+        +float roughness
+        +float clearcoat
+    }
+
+    class ElementTransform {
+        +float x
+        +float y
+        +float scale
+        +float rotation
+    }
+
+    class DesignElement {
+        <<abstract>>
+        +string id
+        +ElementSide side
+        +ElementTransform transform
+    }
+
+    class LogoElement {
+        +string url
+        +string name
+        +File file
+        +float aspect
+    }
+
+    class TextElement {
+        +string content
+        +string color
+    }
+
+    class DesignStore {
+        +Record products
+        +Partial productIds
+        +ProductType productType
+        +string color
+        +string sizeId
+        +int quantity
+        +LogoElement[] logos
+        +TextElement[] texts
+        +string selectedId
+        +boolean wireframe
+        +setProduct(type) void
+        +addLogo(url, name, aspect, file) boolean
+        +addText() string
+        +removeElement(id) void
+        +selectElement(id) void
+        +updateElementTransform(id, patch) void
+        +setElementSide(id, side) void
+        +setTextContent(id, content) void
+        +setTextColor(id, color) void
+    }
+
+    class ViewerStore {
+        +WebGLRenderer gl
+        +Camera camera
+        +OrbitControls controls
+        +CaptureFn capture
+        +setViewer(v) void
+    }
+
+    class FrontTexture {
+        <<utility>>
+        +drawSide(canvas, opts) void
+        +getBounds(el, W, H) ElementBounds
+        +hitTest(p, bounds, withHandles) HitZone
+        +pickElement(p, content, selectedId, W, H) PickResult
+        +pxToElementPos(p, W, H) Point
+    }
+
+    class PouchGeometry {
+        <<utility>>
+        +createPouchSide(width, height, shape, side) BufferGeometry
+    }
+
+    class ProductMesh {
+        +THREE.Mesh frontRef
+        +THREE.Mesh backRef
+        +CanvasTexture frontTexture
+        +CanvasTexture backTexture
+        +render() void
+    }
+
+    class OrderSummary {
+        +useState busy
+        +useState orderError
+        +useState notice
+        +order() Promise~void~
+        +downloadFile(file) void
+    }
+
+    class ApiClient {
+        <<service>>
+        +string BASE
+        +products() Promise~ApiProduct[]~
+        +createDesign(form) Promise~
+        +createOrder(body) Promise~
+    }
+
+    class DesignRoutes {
+        <<express>>
+        +post("/") saveDesign
+    }
+
+    class OrderRoutes {
+        <<express>>
+        +post("/") createOrder
+        +get("/") listOrders
+    }
+
+    class ProductRoutes {
+        <<express>>
+        +get("/") listProducts
+    }
+
+    class Pool {
+        <<mysql2>>
+        +createPool(config) Pool
+        +query(sql, params) Promise~
+    }
+
+    Product "1" *-- "1..*" ColorOption
+    Product "1" *-- "1..*" SizeOption
+    Product "1" *-- "1" MeshShape
+
+    DesignElement <|-- LogoElement
+    DesignElement <|-- TextElement
+    DesignElement "1" *-- "1" ElementTransform
+
+    DesignStore "1" *-- "0..*" LogoElement
+    DesignStore "1" *-- "0..*" TextElement
+
+    ProductMesh ..> PouchGeometry : uses
+    ProductMesh ..> FrontTexture : uses
+    ProductMesh ..> DesignStore : reads state
+
+    ViewerStore ..> ProductMesh : captures canvas
+    OrderSummary ..> ApiClient : calls
+    OrderSummary ..> ViewerStore : captures mockup
+    OrderSummary ..> DesignStore : reads state
+
+    DesignRoutes ..> Pool : queries
+    OrderRoutes ..> Pool : queries
+    ProductRoutes ..> Pool : queries

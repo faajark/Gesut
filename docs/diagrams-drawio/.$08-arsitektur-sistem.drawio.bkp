@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-26T00:48:00.000Z" agent="PlasticLove-ArchGen" version="24.7.0" type="device">
+  <diagram name="Arsitektur Sistem PlasticLove" id="arch-plasticlove">
+    <mxGraphModel dx="1660" dy="1060" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1660" pageHeight="1040" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Judul -->
+        <mxCell id="title" value="&lt;b style=&quot;font-size:16px;&quot;&gt;ARSITEKTUR SISTEM PLASTICLOVE&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:12px;color:#475569;&quot;&gt;Platform Kustomisasi Kemasan Plastik 3D Interaktif (React + Three.js) &amp;amp; Manajemen Pesanan (Express 5 + MariaDB/MySQL)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#cbd5e1;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="24" y="18" width="1612" height="58" as="geometry"/>
+        </mxCell>
+
+        <!-- Aktor -->
+        <mxCell id="actor_cust" value="&lt;b&gt;Pelanggan&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:10px;color:#64748b;&quot;&gt;(Publik / Tanpa Login)&lt;/span&gt;" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="54" y="235" width="42" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="actor_admin" value="&lt;b&gt;Admin&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:10px;color:#64748b;&quot;&gt;(Staff / Owner)&lt;/span&gt;" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="54" y="745" width="42" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- Kolom 2: Client Browser -->
+        <mxCell id="grp_client" value="CLIENT BROWSER (Frontend SPA — React 19 · TypeScript · Vite 8 · Tailwind CSS v4)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#6c8ebf;dashed=1;startSize=34;fontStyle=1;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="165" y="100" width="350" height="835" as="geometry"/>
+        </mxCell>
+        <mxCell id="fe_3d" value="&lt;b&gt;Desainer Produk 3D Interaktif&lt;/b&gt;&lt;hr/&gt;• Halaman: Home, ChooseProduct, Designer, About&lt;br/&gt;• Viewer 3D: Three.js + @react-three/fiber &amp;amp; drei&lt;br/&gt;• Loader GLB (buildGlbSides) &amp;amp; Mesh Prosedural&lt;br/&gt;• Tekstur 2D Canvas 1024px (drawSide) Depan/Belakang&lt;br/&gt;• Interaksi Raycaster: Geser, Skala, Rotasi (15° snap)&lt;br/&gt;• Capture Mockup PNG (ViewerBridge + downscalePng)&lt;br/&gt;• ControlPanel (Warna, Satuan/Paket, Logo &amp;amp; Teks)&lt;br/&gt;• PreviewDialog &amp;amp; Orkestrasi Order (order.ts)&lt;br/&gt;&lt;i&gt;Maks: 5 Logo (2MB/file), 5 Teks, estimasi harga (price.ts)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;spacingLeft=10;spacingRight=8;verticalAlign=top;spacingTop=8;shadow=1;" vertex="1" parent="grp_client">
+          <mxGeometry x="20" y="55" width="310" height="235" as="geometry"/>
+        </mxCell>
+        <mxCell id="fe_state" value="&lt;b&gt;State, Katalog &amp;amp; Draf Lokal&lt;/b&gt;&lt;hr/&gt;• Zustand Stores: designStore &amp;amp; authStore&lt;br/&gt;• Auto-save Draf: sessionStorage (plasticlove:draft)&lt;br/&gt;• Katalog API + Fallback Statis (products.ts)&lt;br/&gt;• API Client (api.ts): credentials:&amp;apos;include&amp;apos;, X-CSRF-Token&lt;br/&gt;&lt;i&gt;Debounce auto-save 600ms · Batas payload draf 3.5 MB&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0f2fe;strokeColor=#6c8ebf;align=left;spacingLeft=10;spacingRight=8;verticalAlign=top;spacingTop=8;shadow=1;" vertex="1" parent="grp_client">
+          <mxGeometry x="20" y="320" width="310" height="150" as="geometry"/>
+        </mxCell>
+        <mxCell id="fe_admin" value="&lt;b&gt;Panel Admin (/admin/*)&lt;/b&gt;&lt;hr/&gt;• Route Guard: RequireAuth (cek sesi &amp;amp; role)&lt;br/&gt;• AdminLogin: Login username &amp;amp; kata sandi&lt;br/&gt;• AdminOrders: Filter status, detail desain &amp;amp; elemen, preview logo privat (blob), ubah status, hapus (owner)&lt;br/&gt;• AdminPassword: Ubah kata sandi akun sendiri&lt;br/&gt;• AdminUsers (Owner): Tambah akun, ubah role, nonaktifkan akun, reset kata sandi&lt;br/&gt;&lt;i&gt;Token CSRF disimpan di memori client (api.ts)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=left;spacingLeft=10;spacingRight=8;verticalAlign=top;spacingTop=8;shadow=1;" vertex="1" parent="grp_client">
+          <mxGeometry x="20" y="590" width="310" height="220" as="geometry"/>
+        </mxCell>
+
+        <!-- Kolom 3: Proxy & Layer Keamanan -->
+        <mxCell id="proxy" value="&lt;b&gt;Vite Proxy / Reverse Proxy&lt;/b&gt;&lt;hr/&gt;• Dev/Preview: vite.config.ts (/api → :3000)&lt;br/&gt;• Produksi: Nginx/Caddy satu origin HTTPS&lt;br/&gt;• Menjadikan cookie sesi first-party&lt;br/&gt;&lt;i&gt;Menghapus header origin saat dev proxy&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=10;spacingRight=8;verticalAlign=top;spacingTop=8;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="575" y="130" width="270" height="125" as="geometry"/>
+        </mxCell>
+        <mxCell id="grp_sec" value="LAYER KEAMANAN (Middleware)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#fefce8;strokeColor=#d6b656;dashed=1;startSize=34;fontStyle=1;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="575" y="295" width="270" height="445" as="geometry"/>
+        </mxCell>
+        <mxCell id="sec_http" value="&lt;b&gt;HTTP &amp;amp; Origin Guard&lt;/b&gt;&lt;hr/&gt;• Helmet (CSP, HSTS, X-Content-Type)&lt;br/&gt;• CORS Allowlist (CORS_ORIGIN)&lt;br/&gt;• checkOrigin() untuk request mutasi&lt;br/&gt;• express.json (1MB) &amp;amp; cookieParser" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=10;spacingRight=8;verticalAlign=top;spacingTop=6;shadow=1;" vertex="1" parent="grp_sec">
+          <mxGeometry x="17" y="48" width="236" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="sec_auth" value="&lt;b&gt;Auth, Session &amp;amp; RBAC&lt;/b&gt;&lt;hr/&gt;• loginLimiter (20 fail / 15 mnt / IP)&lt;br/&gt;• Account Lockout (5x gagal → 15 mnt)&lt;br/&gt;• JWT HS256 (httpOnly cookie)&lt;br/&gt;• Cek DB tiap request (token_version)&lt;br/&gt;• requireCsrf() &amp;amp; requireRole()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=10;spacingRight=8;verticalAlign=top;spacingTop=6;shadow=1;" vertex="1" parent="grp_sec">
+          <mxGeometry x="17" y="175" width="236" height="135" as="geometry"/>
+        </mxCell>
+        <mxCell id="sec_file" value="&lt;b&gt;Upload &amp;amp; File Guard (files.js)&lt;/b&gt;&lt;hr/&gt;• Multer memoryStorage (max 5 MB)&lt;br/&gt;• Magic Bytes (sniffImage: PNG/JPG/WebP)&lt;br/&gt;• Nama acak 128-bit hex (anti traversal)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=10;spacingRight=8;verticalAlign=top;spacingTop=6;shadow=1;" vertex="1" parent="grp_sec">
+          <mxGeometry x="17" y="328" width="236" height="100" as="geometry"/>
+        </mxCell>
+
+        <!-- Kolom 4: Backend API -->
+        <mxCell id="grp_be" value="BACKEND API (Node.js + Express 5 :3000)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#82b366;dashed=1;startSize=34;fontStyle=1;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="905" y="100" width="335" height="640" as="geometry"/>
+        </mxCell>
+        <mxCell id="be_pub" value="&lt;b&gt;Public, Katalog &amp;amp; Aset Publik&lt;/b&gt;&lt;hr/&gt;• GET /api/health — Status server&lt;br/&gt;• GET /api/products — Produk aktif + opsi&lt;br/&gt;• GET /api/mockups/:name — Gambar mockup (CSP: default-src &amp;apos;none&amp;apos;; sandbox)&lt;br/&gt;• GET /api/models/:name — Model .glb/.gltf" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;spacingLeft=10;spacingRight=8;verticalAlign=top;spacingTop=6;shadow=1;" vertex="1" parent="grp_be">
+          <mxGeometry x="17" y="50" width="301" height="150" as="geometry"/>
+        </mxCell>
+        <mxCell id="be_ord" value="&lt;b&gt;Desain &amp;amp; Pesanan (designs.js, orders.js)&lt;/b&gt;&lt;hr/&gt;• POST /api/designs (Publik, Multipart) — Simpan mockup + logo + maks 10 elemen (Transaksi)&lt;br/&gt;• POST /api/orders (Publik) — Validasi design_id belum terpakai &amp;amp; umur ≤ 30 mnt&lt;br/&gt;• GET /api/orders &amp;amp; /:id (Admin)&lt;br/&gt;• PATCH /api/orders/:id/status (Admin + Audit)&lt;br/&gt;• DELETE /api/orders/:id (Owner + hapus file)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;spacingLeft=10;spacingRight=8;verticalAlign=top;spacingTop=6;shadow=1;" vertex="1" parent="grp_be">
+          <mxGeometry x="17" y="218" width="301" height="195" as="geometry"/>
+        </mxCell>
+        <mxCell id="be_auth" value="&lt;b&gt;Auth, User &amp;amp; Logo Privat&lt;/b&gt;&lt;hr/&gt;• POST /api/auth/login | logout | password&lt;br/&gt;• GET /api/auth/me — Pulihkan sesi &amp;amp; CSRF&lt;br/&gt;• GET /api/admin/logos/:name (Admin only)&lt;br/&gt;• GET/POST/PATCH /api/users (Owner only)&lt;br/&gt;• POST /api/users/:id/reset-password (Owner)&lt;br/&gt;&lt;i&gt;Audit log (audit.js) · CLI: create-admin.js&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;spacingLeft=10;spacingRight=8;verticalAlign=top;spacingTop=6;shadow=1;" vertex="1" parent="grp_be">
+          <mxGeometry x="17" y="432" width="301" height="188" as="geometry"/>
+        </mxCell>
+
+        <!-- Kolom 5: Data, Storage & Eksternal -->
+        <mxCell id="db" value="&lt;b&gt;MariaDB / MySQL (plasticlove)&lt;/b&gt;&lt;hr/&gt;• products &amp;amp; product_options&lt;br/&gt;• designs (warna, mockup_front/back)&lt;br/&gt;• design_elements (logo/text, pos, skala, rotasi)&lt;br/&gt;• orders (qty, snapshot label, total, status)&lt;br/&gt;• users (bcrypt 12, role, token_version, lock)&lt;br/&gt;• audit_logs (aksi admin, target, detail, IP)&lt;br/&gt;&lt;i&gt;Pool: mysql2/promise (limit 10, InnoDB)&lt;/i&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=22;fillColor=#f8cecc;strokeColor=#b85450;align=left;spacingLeft=12;spacingRight=10;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1310" y="105" width="320" height="260" as="geometry"/>
+        </mxCell>
+        <mxCell id="storage" value="&lt;b&gt;Penyimpanan Berkas Lokal&lt;/b&gt;&lt;hr/&gt;&lt;b&gt;Backend (backend/uploads/):&lt;/b&gt;&lt;br/&gt;• mockups/ — PNG/JPG (Publik via API)&lt;br/&gt;• logos/ — PNG/JPG/WebP (Privat Admin)&lt;br/&gt;• models/ — Opsional (.glb/.gltf)&lt;br/&gt;&lt;b&gt;Frontend (frontend/public/models/):&lt;/b&gt;&lt;br/&gt;• hd.glb (15MB), pp.glb (2.5MB), kemasan.glb&lt;br/&gt;&lt;i&gt;Nama file upload: 32 hex + ekstensi valid&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#9673a6;align=left;spacingLeft=12;spacingRight=8;verticalAlign=top;spacingTop=8;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1310" y="405" width="320" height="205" as="geometry"/>
+        </mxCell>
+        <mxCell id="wa" value="&lt;b&gt;Eksternal: WhatsApp (wa.me)&lt;/b&gt;&lt;hr/&gt;• Menerima ringkasan pesanan (#ID, produk, warna, ukuran, qty, estimasi, catatan)&lt;br/&gt;• Tautan mockup depan/belakang (bila VITE_PUBLIC_URL berdomain publik)&lt;br/&gt;&lt;i&gt;Fallback offline: Unduh PNG otomatis ke perangkat&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#15803d;align=left;spacingLeft=12;spacingRight=8;verticalAlign=top;spacingTop=8;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1310" y="750" width="320" height="165" as="geometry"/>
+        </mxCell>
+
+        <!-- Legenda -->
+        <mxCell id="legend_box" value="&lt;b&gt;Legenda:&lt;/b&gt;   [Biru] Frontend Publik &amp;amp; State   |   [Ungu] Admin UI &amp;amp; Penyimpanan File   |   [Kuning] Proxy &amp;amp; Layer Keamanan   |   [Hijau] Backend API (Express 5)   |   [Merah] Database (MariaDB/MySQL)   |   [Hijau Tua] WhatsApp (wa.me)   |   [Putus-putus] Pemuatan Aset Statis (.glb)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#cbd5e1;fontSize=11;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="24" y="990" width="1612" height="34" as="geometry"/>
+        </mxCell>
+
+        <!-- Konektor Ortogonal -->
+        <mxCell id="e1" value="Desain 3D" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2563eb;strokeWidth=2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_cust" target="fe_3d">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="Login / Kelola" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9673a6;strokeWidth=2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_admin" target="fe_admin">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_int_1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#2563eb;strokeWidth=1.5;startArrow=classic;endArrow=classic;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="grp_client" source="fe_3d" target="fe_state">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_int_2" value="useAuthStore + api.ts" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#9673a6;strokeWidth=1.5;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="grp_client" source="fe_admin" target="fe_state">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="HTTP /api/*&lt;br/&gt;(Cookie + CSRF)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=2;exitX=1;exitY=0.45;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="fe_state" target="proxy">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="542" y="488"/>
+              <mxPoint x="542" y="192"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" value="Forward :3000" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d97706;strokeWidth=2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="proxy" target="grp_sec">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="Valid" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#15803d;strokeWidth=2;exitX=1;exitY=0.35;exitDx=0;exitDy=0;entryX=0;entryY=0.55;entryDx=0;entryDy=0;" edge="1" parent="1" source="grp_sec" target="grp_be">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="SQL Pool (mysql2)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b85450;strokeWidth=2;startArrow=classic;endArrow=classic;exitX=1;exitY=0.2;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="grp_be" target="db">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="Read / Write" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9673a6;strokeWidth=2;startArrow=classic;endArrow=classic;exitX=1;exitY=0.63;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="grp_be" target="storage">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8_glb" value="Muat Model 3D (/models/*.glb)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#64748b;strokeWidth=1.5;exitX=1;exitY=0.2;exitDx=0;exitDy=0;entryX=0;entryY=0.8;entryDx=0;entryDy=0;" edge="1" parent="1" source="fe_3d" target="storage">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="535" y="202"/>
+              <mxPoint x="535" y="88"/>
+              <mxPoint x="1285" y="88"/>
+              <mxPoint x="1285" y="569"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9_wa" value="Buka https://wa.me/&amp;lt;VITE_WA_NUMBER&amp;gt;?text=... (Setelah Order Tersimpan)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#15803d;strokeWidth=2;exitX=1;exitY=0.92;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="fe_3d" target="wa">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="555" y="371"/>
+              <mxPoint x="555" y="965"/>
+              <mxPoint x="1470" y="965"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

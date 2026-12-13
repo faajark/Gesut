@@ -1,0 +1,30 @@
+erDiagram
+    products ||--o{ designs : "didesain"
+    designs ||--o{ design_elements : "memuat elemen"
+    designs ||--o{ orders : "dipesan"
+
+    products {
+        int id PK
+        varchar name
+        varchar type
+    }
+    designs {
+        int id PK
+        int product_id FK
+        varchar warna
+        varchar mockup_front
+        varchar mockup_back
+    }
+    design_elements {
+        int id PK
+        int design_id FK
+        enum type
+        enum side
+        varchar content
+    }
+    orders {
+        int id PK
+        int design_id FK
+        int quantity
+        enum status
+    }

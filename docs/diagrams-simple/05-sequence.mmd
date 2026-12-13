@@ -1,0 +1,17 @@
+sequenceDiagram
+    autonumber
+    actor P as Pelanggan
+    participant F as Frontend
+    participant S as Server
+    participant D as Basis Data
+    participant W as WhatsApp
+
+    P->>F: Klik "Pesan via WhatsApp"
+    F->>F: Menangkap gambar mockup depan dan belakang
+    F->>S: Kirim desain, logo, dan mockup
+    S->>D: Simpan desain dan elemen
+    F->>S: Kirim pesanan
+    S->>D: Simpan pesanan
+    S-->>F: Pesanan tersimpan
+    F->>W: Kirim gambar dan rincian pesanan
+    W-->>P: Pesanan diteruskan ke admin

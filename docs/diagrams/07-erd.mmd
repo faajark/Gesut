@@ -1,0 +1,89 @@
+erDiagram
+    PRODUCTS ||--o{ PRODUCT_OPTIONS : "memiliki opsi"
+    PRODUCTS ||--o{ DESIGNS : "direferensikan oleh"
+    DESIGNS ||--o{ DESIGN_ELEMENTS : "memuat elemen"
+    DESIGNS ||--o{ ORDERS : "dipesan melalui"
+    USERS ||--o{ AUDIT_LOGS : "mencatat aktivitas"
+
+    PRODUCTS {
+        int id PK
+        varchar name
+        varchar type
+        varchar description
+        varchar model_file
+        json model_offset
+        varchar image_url
+        tinyint is_active
+        timestamp created_at
+    }
+
+    PRODUCT_OPTIONS {
+        int id PK
+        int product_id FK
+        enum kind
+        varchar value
+        varchar label
+        int sort_order
+    }
+
+    DESIGNS {
+        int id PK
+        int product_id FK
+        varchar warna
+        varchar mockup_front
+        varchar mockup_back
+        timestamp created_at
+    }
+
+    DESIGN_ELEMENTS {
+        int id PK
+        int design_id FK
+        enum type
+        enum side
+        varchar content
+        varchar color
+        decimal pos_x
+        decimal pos_y
+        decimal skala
+        decimal rotasi
+    }
+
+    ORDERS {
+        int id PK
+        int design_id FK
+        int quantity
+        varchar ukuran_label
+        varchar warna_label
+        varchar finishing
+        text catatan
+        decimal total_price
+        enum status
+        varchar whatsapp_contact
+        timestamp created_at
+    }
+
+    USERS {
+        int id PK
+        varchar username
+        varchar password_hash
+        varchar display_name
+        enum role
+        tinyint is_active
+        int token_version
+        int failed_attempts
+        datetime locked_until
+        datetime last_login_at
+        timestamp created_at
+    }
+
+    AUDIT_LOGS {
+        int id PK
+        int user_id FK
+        varchar username
+        varchar action
+        varchar target_type
+        int target_id
+        text detail
+        varchar ip
+        timestamp created_at
+    }

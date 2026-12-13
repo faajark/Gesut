@@ -1,0 +1,67 @@
+sequenceDiagram
+    autonumber
+    actor P as Pelanggan
+    participant F as Frontend React
+    participant V as Viewer3D Three.js
+    participant A as Server Express
+    participant DB as MariaDB
+    participant WA as WhatsApp
+    actor AD as Admin UMKM
+
+    P->>F: Klik "Lihat Hasil Mockup"
+    F->>V: captureMockup()
+    V->>V: Sembunyikan guide, matikan wireframe, simpan kamera
+    V->>V: Render tampak depan, toDataURL()
+    V-->>F: Gambar mockup depan
+    V->>V: Render tampak belakang, toDataURL()
+    V-->>F: Gambar mockup belakang
+    V->>V: Pulihkan kamera, seleksi, dan wireframe
+    F->>F: Memperkecil gambar maksimal 1024 px
+    F-->>P: Dialog hasil mockup (depan dan belakang)
+
+    alt Belum sesuai
+        P->>F: Klik "Edit lagi"
+        F-->>P: Kembali ke editor
+    else Sudah sesuai
+        opt Pelanggan mengunduh
+            P->>F: Klik "Unduh" / "Unduh keduanya"
+            F-->>P: Berkas PNG terunduh
+        end
+        P->>F: Klik "Pesan via WhatsApp"
+        F->>WA: Buka jendela wa.me (sinkron, anti popup blocker)
+
+        rect rgb(240, 248, 255)
+            Note over F,DB: Simpan desain dan pesanan
+            F->>A: POST /api/designs (multipart: product_id, warna, elements, logo, mockup)
+            A->>DB: INSERT designs
+            DB-->>A: design_id
+            A->>DB: INSERT design_elements (per elemen logo/teks)
+            DB-->>A: ok
+            A-->>F: 201 Created {id, mockup_front, mockup_back}
+            F->>A: POST /api/orders {design_id, quantity, ukuran_label, warna_label}
+            A->>DB: INSERT orders (status: baru)
+            DB-->>A: order_id
+            A-->>F: 201 Created {id}
+        end
+
+        alt Penyimpanan berhasil dan alamat server publik
+            F->>WA: Arahkan ke wa.me?text=... (rincian + tautan mockup)
+        else Penyimpanan gagal atau alamat server lokal
+            F->>F: Unduh 2 PNG otomatis
+            F->>WA: Arahkan ke wa.me?text=... (catatan lampirkan manual)
+        end
+        P->>WA: Kirim pesan ke nomor admin
+    end
+
+    WA-->>AD: Pesan pesanan dan tautan mockup
+    AD->>A: GET /api/orders (panel /admin)
+    A->>DB: SELECT orders JOIN designs JOIN products
+    DB-->>A: Daftar pesanan
+    A-->>AD: Daftar pesanan dengan nama berkas mockup
+    AD->>A: GET /api/orders/:id
+    A-->>AD: Detail pesanan + elemen desain
+    AD->>A: GET /uploads/mockups/<berkas>
+    A-->>AD: Gambar mockup depan dan belakang
+    AD->>A: PATCH /api/orders/:id/status
+    A->>DB: UPDATE orders SET status
+    A-->>AD: Status terbaru

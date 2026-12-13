@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-10-22T00:00:00.000Z" agent="Python" version="23.5.7" etag="drawio-gen" type="device">
+  <diagram name="Diagram" id="diagram-1">
+    <mxGraphModel dx="1422" dy="791" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="v1" value="Buka aplikasi web" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+    <mxGeometry x="300" y="30" width="140" height="70" as="geometry"/>
+</mxCell>
+    <mxCell id="v2" value="Memuat katalog produk&lt;br/&gt;GET /api/products" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+    <mxGeometry x="300" y="140" width="160" height="60" as="geometry"/>
+</mxCell>
+    <mxCell id="v3" value="Katalog berhasil&lt;br/&gt;dimuat?" style="diamond;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+    <mxGeometry x="300" y="240" width="130" height="70" as="geometry"/>
+</mxCell>
+    <mxCell id="v4" value="Sistem memakai data&lt;br/&gt;produk statis" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+    <mxGeometry x="120" y="340" width="150" height="60" as="geometry"/>
+</mxCell>
+    <mxCell id="v5" value="Pilih produk plastik&lt;br/&gt;HD / PE / PP / Kemasan" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+    <mxGeometry x="480" y="340" width="180" height="60" as="geometry"/>
+</mxCell>
+    <mxCell id="v6" value="Pilih warna dan ukuran" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+    <mxGeometry x="300" y="440" width="140" height="50" as="geometry"/>
+</mxCell>
+    <mxCell id="v7" value="Unggah berkas logo" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+    <mxGeometry x="300" y="530" width="140" height="50" as="geometry"/>
+</mxCell>
+    <mxCell id="v8" value="Format dan ukuran&lt;br/&gt;berkas valid?" style="diamond;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+    <mxGeometry x="300" y="620" width="140" height="70" as="geometry"/>
+</mxCell>
+    <mxCell id="v9" value="Peringatan: format harus&lt;br/&gt;PNG/JPG/WebP, maks 2 MB" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+    <mxGeometry x="100" y="720" width="170" height="60" as="geometry"/>
+</mxCell>
+    <mxCell id="v10" value="Tambahkan elemen teks" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+    <mxGeometry x="500" y="720" width="140" height="50" as="geometry"/>
+</mxCell>
+    <mxCell id="v11" value="Pilih sisi penempatan&lt;br/&gt;depan / belakang" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+    <mxGeometry x="300" y="810" width="150" height="60" as="geometry"/>
+</mxCell>
+    <mxCell id="v12" value="Geser, ubah ukuran, putar&lt;br/&gt;elemen langsung pada mockup" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+    <mxGeometry x="300" y="910" width="200" height="70" as="geometry"/>
+</mxCell>
+    <mxCell id="v13" value="Pratinjau mockup 3D&lt;br/&gt;secara real-time" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+    <mxGeometry x="300" y="1020" width="160" height="60" as="geometry"/>
+</mxCell>
+    <mxCell id="v14" value="Menangkap gambar mockup&lt;br/&gt;tampak depan dan belakang" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+    <mxGeometry x="300" y="1120" width="180" height="60" as="geometry"/>
+</mxCell>
+    <mxCell id="v15" value="POST /api/designs&lt;br/&gt;simpan desain, logo, mockup" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+    <mxGeometry x="300" y="1220" width="200" height="70" as="geometry"/>
+</mxCell>
+    <mxCell id="v16" value="POST /api/orders&lt;br/&gt;buat pesanan" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+    <mxGeometry x="300" y="1330" width="150" height="60" as="geometry"/>
+</mxCell>
+    <mxCell id="v17" value="Pesanan tersimpan&lt;br/&gt;status: baru" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+    <mxGeometry x="300" y="1430" width="150" height="60" as="geometry"/>
+</mxCell>
+    <mxCell id="v18" value="Peramban mendukung&lt;br/&gt;Web Share API?" style="diamond;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+    <mxGeometry x="300" y="1530" width="160" height="70" as="geometry"/>
+</mxCell>
+    <mxCell id="v19" value="Mengirim 2 gambar mockup&lt;br/&gt;dan teks ke WhatsApp" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+    <mxGeometry x="120" y="1630" width="180" height="60" as="geometry"/>
+</mxCell>
+    <mxCell id="v20" value="Mengunduh 2 gambar mockup&lt;br/&gt;lalu membuka wa.me" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+    <mxGeometry x="480" y="1630" width="190" height="60" as="geometry"/>
+</mxCell>
+    <mxCell id="v21" value="Admin UMKM menerima&lt;br/&gt;pesanan dan gambar" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+    <mxGeometry x="300" y="1730" width="170" height="70" as="geometry"/>
+</mxCell>
+    <mxCell id="e1" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="v1" target="v2">
+    <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="0" as="offset"/>
+    </mxGeometry>
+</mxCell>
+    <mxCell id="e2" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="v2" target="v3">
+    <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="0" as="offset"/>
+    </mxGeometry>
+</mxCell>
+    <mxCell id="e3" value="Tidak" style="endArrow=classic;html=1;" edge="1" parent="1" source="v3" target="v4">
+    <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="0" as="offset"/>
+    </mxGeometry>
+</mxCell>
+    <mxCell id="e4" value="Ya" style="endArrow=classic;html=1;" edge="1" parent="1" source="v3" target="v5">
+    <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="0" as="offset"/>
+    </mxGeometry>
+</mxCell>
+    <mxCell id="e5" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="v4" target="v5">
+    <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="0" as="offset"/>
+    </mxGeometry>
+</mxCell>
+    <mxCell id="e6" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="v5" target="v6">
+    <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="0" as="offset"/>
+    </mxGeometry>
+</mxCell>
+    <mxCell id="e7" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="v6" target="v7">
+    <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="0" as="offset"/>
+    </mxGeometry>
+</mxCell>
+    <mxCell id="e8" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="v7" target="v8">
+    <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="0" as="offset"/>
+    </mxGeometry>
+</mxCell>
+    <mxCell id="e9" value="Tidak" style="endArrow=classic;html=1;" edge="1" parent="1" source="v8" target="v9">
+    <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="0" as="offset"/>
+    </mxGeometry>
+</mxCell>
+    <mxCell id="e10" value="Ya" style="endArrow=classic;html=1;" edge="1" parent="1" source="v8" target="v10">
+    <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="0" as="offset"/>
+    </mxGeometry>
+</mxCell>
+    <mxCell id="e11" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="v9" target="v7">
+    <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="0" as="offset"/>
+    </mxGeometry>
+</mxCell>
+    <mxCell id="e12" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="v10" target="v11">
+    <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="0" as="offset"/>
+    </mxGeometry>
+</mxCell>
+    <mxCell id="e13" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="v11" target="v12">
+    <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="0" as="offset"/>
+    </mxGeometry>
+</mxCell>
+    <mxCell id="e14" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="v12" target="v13">
+    <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="0" as="offset"/>
+    </mxGeometry>
+</mxCell>
+    <mxCell id="e15" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="v13" target="v14">
+    <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="0" as="offset"/>
+    </mxGeometry>
+</mxCell>
+    <mxCell id="e16" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="v14" target="v15">
+    <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="0" as="offset"/>
+    </mxGeometry>
+</mxCell>
+    <mxCell id="e17" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="v15" target="v16">
+    <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="0" as="offset"/>
+    </mxGeometry>
+</mxCell>
+    <mxCell id="e18" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="v16" target="v17">
+    <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="0" as="offset"/>
+    </mxGeometry>
+</mxCell>
+    <mxCell id="e19" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="v17" target="v18">
+    <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="0" as="offset"/>
+    </mxGeometry>
+</mxCell>
+    <mxCell id="e20" value="Ya" style="endArrow=classic;html=1;" edge="1" parent="1" source="v18" target="v19">
+    <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="0" as="offset"/>
+    </mxGeometry>
+</mxCell>
+    <mxCell id="e21" value="Tidak" style="endArrow=classic;html=1;" edge="1" parent="1" source="v18" target="v20">
+    <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="0" as="offset"/>
+    </mxGeometry>
+</mxCell>
+    <mxCell id="e22" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="v19" target="v21">
+    <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="0" as="offset"/>
+    </mxGeometry>
+</mxCell>
+    <mxCell id="e23" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="v20" target="v21">
+    <mxGeometry relative="1" as="geometry">
+        <mxPoint x="0" y="0" as="offset"/>
+    </mxGeometry>
+</mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

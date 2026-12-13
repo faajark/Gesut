@@ -1,0 +1,12 @@
+flowchart TD
+    A([Buka aplikasi]) --> B[Pilih produk, warna, dan ukuran]
+    B --> C[Unggah logo dan tambah teks]
+    C --> D[Atur posisi, ukuran, dan sisi<br/>langsung pada mockup 3D]
+    D --> E[Klik Lihat Hasil Mockup]
+    E --> F[Tangkap gambar mockup<br/>depan dan belakang]
+    F --> G{Sudah sesuai?}
+    G -->|Belum| D
+    G -->|Ya| H[Unduh gambar mockup]
+    H --> I[Klik Pesan via WhatsApp]
+    I --> J[Simpan desain dan pesanan<br/>ke basis data]
+    J --> K([Pesanan dan gambar<br/>dikirim ke WhatsApp admin])

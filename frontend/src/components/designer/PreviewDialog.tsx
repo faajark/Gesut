@@ -1,0 +1,305 @@
+import { Download, ImageOff, Loader2, MessageCircle, PencilLine, X } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { api } from '../../lib/api'
+import { getColorDisplayName } from '../../lib/colors'
+import { WA_NUMBER } from '../../lib/config'
+import { captureMockup, downloadDataUrl, mockupFileName, saveOrder, type MockupImages } from '../../lib/order'
+import { estimatePrice, formatRupiah, getActiveSize, getUnitName } from '../../lib/price'
+import { buildWhatsAppMessage, mockupUrl, WHATSAPP_START_URL } from '../../lib/whatsapp'
+import { useDesignStore } from '../../store/designStore'
+
+interface Props {
+  onClose: () => void
+}
+
+type Phase = 'idle' | 'capturing' | 'saving'
+
+/** Dialog pratinjau hasil mockup. Dipasang (mount) hanya saat dibuka agar capture selalu baru. */
+export function PreviewDialog({ onClose }: Props) {
+  const productType = useDesignStore((s) => s.productType)
+  const products = useDesignStore((s) => s.products)
+  const color = useDesignStore((s) => s.color)
+  const unitMode = useDesignStore((s) => s.unitMode)
+  const sizeId = useDesignStore((s) => s.sizeId)
+  const quantity = useDesignStore((s) => s.quantity)
+  const notes = useDesignStore((s) => s.notes)
+  const logos = useDesignStore((s) => s.logos)
+  const texts = useDesignStore((s) => s.texts)
+
+  const [images, setImages] = useState<MockupImages | null>(null)
+  const [phase, setPhase] = useState<Phase>('capturing')
+  const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [waLink, setWaLink] = useState<string | null>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+
+  const product = products[productType]
+  const size = getActiveSize(product, unitMode, sizeId)
+  const unitName = getUnitName(product, unitMode)
+  const sizeDisplay = unitMode === 'paket' && size.detail ? `${size.label} (${size.detail})` : size.label
+  const colorName = getColorDisplayName(color, product.colors)
+  const total = estimatePrice(product, unitMode, size.id, quantity)
+  const estimate = total === null ? null : formatRupiah(total)
+
+  // Ambil gambar saat dialog pertama kali tampil.
+  useEffect(() => {
+    let cancelled = false
+    captureMockup()
+      .then((result) => {
+        if (!cancelled) setImages(result)
+      })
+      .catch((err: Error) => {
+        if (!cancelled) setError(err.message)
+      })
+      .finally(() => {
+        if (!cancelled) setPhase('idle')
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  // Fokus awal + tutup dengan Esc + kunci scroll latar.
+  useEffect(() => {
+    closeRef.current?.focus()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && phase !== 'saving') onClose()
+    }
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [onClose, phase])
+
+  const download = useCallback(
+    (side: 'front' | 'back') => {
+      if (!images) return
+      downloadDataUrl(images[side], mockupFileName(side, productType))
+    },
+    [images, productType],
+  )
+
+  const downloadBoth = useCallback(() => {
+    download('front')
+    download('back')
+  }, [download])
+
+  const sendToWhatsApp = async () => {
+    if (!images) return
+    setError(null)
+    setNotice(null)
+    setWaLink(null)
+
+    // Buka jendela WhatsApp lebih dulu (masih di dalam event klik) agar tidak diblokir popup blocker.
+    // Catatan: tanpa opsi "noopener" agar referensi jendela tetap ada; opener dilepas manual.
+    const win = window.open(WHATSAPP_START_URL, 'plasticlove-whatsapp')
+    if (win) win.opener = null
+
+    const text = texts.map((t) => t.content.trim()).filter(Boolean).join(' / ')
+    let saved: Awaited<ReturnType<typeof saveOrder>> | null = null
+    let saveError: string | null = null
+
+    setPhase('saving')
+    try {
+      saved = await saveOrder(
+        images,
+        { quantity, sizeLabel: sizeDisplay, colorName, notes, totalPrice: total },
+        api,
+      )
+    } catch (err) {
+      saveError = err instanceof Error ? err.message : 'Desain gagal disimpan ke server.'
+    }
+
+    const message = buildWhatsAppMessage({
+      productName: product.name,
+      colorName,
+      sizeLabel: sizeDisplay,
+      quantity,
+      unitName,
+      notes,
+      text,
+      hasLogo: logos.length > 0,
+      estimate,
+      orderId: saved?.orderId ?? null,
+      mockupFront: saved?.mockupFront ?? null,
+      mockupBack: saved?.mockupBack ?? null,
+      savedToServer: saved !== null,
+    })
+
+    if (win && !win.closed) {
+      win.location.href = message.url
+    } else {
+      // Popup diblokir: sediakan tautan manual agar pesanan tetap bisa dikirim.
+      setWaLink(message.url)
+    }
+
+    if (saved) {
+      const hasLinks = Boolean(mockupUrl(saved.mockupFront) || mockupUrl(saved.mockupBack))
+      setNotice(
+        hasLinks
+          ? `Pesanan #${saved.orderId ?? saved.designId} tersimpan. Tautan gambar mockup sudah ada di pesan WhatsApp — kirim pesan itu ke admin.`
+          : `Pesanan #${saved.orderId ?? saved.designId} tersimpan. Alamat server belum publik, jadi lampirkan gambar mockup secara manual di WhatsApp.`,
+      )
+    } else {
+      downloadBoth()
+      setNotice(
+        `Desain belum tercatat di server (${saveError ?? 'tidak diketahui'}). Gambar mockup sudah diunduh — lampirkan manual di WhatsApp.`,
+      )
+    }
+    setPhase('idle')
+  }
+
+  const busy = phase !== 'idle'
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/60 p-4 py-8"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="preview-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !busy) onClose()
+      }}
+    >
+      <div className="w-full max-w-3xl rounded-xl bg-card p-5 shadow-xl">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2 id="preview-title" className="text-lg font-bold">
+              Hasil mockup
+            </h2>
+            <p className="mt-1 text-sm text-gray-600">
+              Periksa gambar berikut. Kalau sudah sesuai, lanjutkan ke WhatsApp admin; kalau belum, kembali mengedit.
+            </p>
+            <p className="mt-1 text-xs text-gray-500">
+              WhatsApp hanya menerima teks lewat tautan wa.me, jadi admin akan menerima tautan gambar mockup (dan
+              gambar juga bisa Anda lampirkan manual).
+            </p>
+          </div>
+          <button
+            ref={closeRef}
+            type="button"
+            aria-label="Tutup pratinjau"
+            onClick={onClose}
+            disabled={busy}
+            className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-800 disabled:opacity-40"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {(['front', 'back'] as const).map((side) => (
+            <figure key={side} className="rounded-lg border border-gray-200 bg-gray-50 p-2">
+              <div className="flex aspect-square items-center justify-center overflow-hidden rounded bg-white">
+                {images ? (
+                  <img
+                    src={images[side]}
+                    alt={`Mockup tampak ${side === 'front' ? 'depan' : 'belakang'}`}
+                    className="max-h-full max-w-full object-contain"
+                  />
+                ) : phase === 'capturing' ? (
+                  <Loader2 size={28} className="animate-spin text-gray-400" />
+                ) : (
+                  <ImageOff size={28} className="text-gray-400" />
+                )}
+              </div>
+              <figcaption className="mt-2 flex items-center justify-between gap-2 text-sm">
+                <span className="text-gray-600">Tampak {side === 'front' ? 'depan' : 'belakang'}</span>
+                <button
+                  type="button"
+                  onClick={() => download(side)}
+                  disabled={!images}
+                  className="flex items-center gap-1 rounded px-2 py-1 text-primary hover:bg-primary/10 disabled:opacity-40"
+                >
+                  <Download size={14} /> Unduh
+                </button>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+
+        <dl className="mt-4 space-y-1 rounded-lg bg-gray-50 p-3 text-sm">
+          <div className="flex justify-between gap-4">
+            <dt className="text-gray-500">Produk</dt>
+            <dd className="text-right font-medium">
+              {product.name} · {colorName} · {sizeDisplay}
+            </dd>
+          </div>
+          <div className="flex justify-between gap-4">
+            <dt className="text-gray-500">Jumlah</dt>
+            <dd className="text-right font-medium">
+              {quantity} {unitName}
+            </dd>
+          </div>
+          {notes.trim() && (
+            <div className="flex justify-between gap-4">
+              <dt className="text-gray-500">Catatan</dt>
+              <dd className="text-right font-medium">{notes.trim()}</dd>
+            </div>
+          )}
+          <div className="flex justify-between gap-4">
+            <dt className="text-gray-500">Estimasi harga</dt>
+            <dd className="text-right font-medium">{estimate ?? 'Konfirmasi ke admin'}</dd>
+          </div>
+        </dl>
+
+        {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+        {notice && <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{notice}</p>}
+        {waLink && (
+          <p className="mt-3 rounded-lg bg-blue-50 px-3 py-2 text-sm text-blue-800">
+            Jendela WhatsApp diblokir peramban.{' '}
+            <a href={waLink} target="_blank" rel="noreferrer" className="font-medium underline hover:no-underline">
+              Buka WhatsApp secara manual
+            </a>
+            .
+          </p>
+        )}
+        {!WA_NUMBER && (
+          <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+            Nomor WhatsApp admin belum diatur (VITE_WA_NUMBER). WhatsApp akan terbuka tanpa tujuan.
+          </p>
+        )}
+
+        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={busy}
+              className="flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            >
+              <PencilLine size={16} /> Edit lagi
+            </button>
+            <button
+              type="button"
+              onClick={downloadBoth}
+              disabled={!images || busy}
+              className="flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            >
+              <Download size={16} /> Unduh keduanya
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={sendToWhatsApp}
+            disabled={!images || busy}
+            className="flex items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-2.5 font-medium text-white hover:bg-green-700 disabled:opacity-60"
+          >
+            {busy ? (
+              <>
+                <Loader2 size={18} className="animate-spin" /> {phase === 'saving' ? 'Menyimpan pesanan...' : 'Membuka WhatsApp...'}
+              </>
+            ) : (
+              <>
+                <MessageCircle size={18} /> Pesan via WhatsApp
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

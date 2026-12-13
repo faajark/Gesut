@@ -1,0 +1,37 @@
+flowchart TD
+    A([Buka aplikasi web]) --> B[Memuat katalog produk<br/>GET /api/products]
+    B --> C{Katalog berhasil<br/>dimuat?}
+    C -->|Tidak| D[Sistem memakai data<br/>produk statis]
+    C -->|Ya| E[Pilih jenis plastik<br/>HD / PE / PP / Kemasan]
+    D --> E
+    E --> F[Editor mockup 3D:<br/>pilih warna dan ukuran]
+    F --> G[Unggah berkas logo]
+    G --> H{Format dan ukuran<br/>berkas valid?}
+    H -->|Tidak| I[Peringatan: format harus<br/>PNG/JPG/WebP, maks 2 MB]
+    I --> G
+    H -->|Ya| J[Tambahkan elemen teks]
+    J --> K[Pilih sisi penempatan<br/>depan / belakang]
+    K --> L[Geser, ubah ukuran, putar<br/>elemen langsung pada mockup]
+    L --> M[Pratinjau mockup 3D<br/>secara real-time]
+    M --> N[Draf desain disimpan<br/>ke sessionStorage]
+    N --> O[Klik Lihat Hasil Mockup]
+    O --> P[Menangkap gambar mockup<br/>tampak depan dan belakang]
+    P --> Q[Tampilkan dialog hasil mockup]
+    Q --> R{Sudah sesuai?}
+    R -->|Belum| L
+    R -->|Ya| S[Unduh gambar mockup<br/>depan dan belakang]
+    S --> T[Klik Pesan via WhatsApp]
+    T --> U[POST /api/designs<br/>simpan desain, logo, mockup]
+    U --> V[POST /api/orders<br/>buat pesanan]
+    V --> W{Server berhasil<br/>menyimpan?}
+    W -->|Ya| X[Buka wa.me admin dengan<br/>nomor pesanan dan tautan<br/>gambar mockup]
+    W -->|Tidak| Y[Sistem mengunduh gambar<br/>lalu tetap membuka wa.me admin]
+    X --> Z([Admin UMKM menerima<br/>pesan dan tautan mockup])
+    Y --> Z
+    Z --> AA[Buka panel admin /admin<br/>GET /api/orders]
+    AA --> AB{Perlu tindakan?}
+    AB -->|Ubah status| AC[PATCH /api/orders/:id/status]
+    AB -->|Hapus data uji| AD[DELETE /api/orders/:id]
+    AC --> AE([Pantau pesanan selesai])
+    AD --> AE
+    AB -->|Tidak| AE

@@ -1,0 +1,30 @@
+usecaseDiagram
+    actor "Pelanggan" as P
+    actor "Admin UMKM" as A
+
+    rectangle "Sistem Kustomisasi Desain Sablon Plastik" {
+        usecase "Memilih jenis plastik, warna, dan ukuran" as UC1
+        usecase "Membuat desain logo dan teks" as UC2
+        usecase "Mengatur elemen pada mockup 3D" as UC3
+        usecase "Melihat hasil mockup dan mengunduh" as UC4
+        usecase "Memesan melalui WhatsApp" as UC5
+        usecase "Melihat daftar pesanan" as UC6
+        usecase "Melihat detail dan gambar mockup" as UC7
+        usecase "Mengubah status pesanan" as UC8
+        usecase "Login" as UC9
+        usecase "Mengelola produk" as UC10
+    }
+
+    P --> UC1
+    P --> UC2
+    P --> UC3
+    P --> UC4
+    P --> UC5
+    A --> UC6
+    A --> UC7
+    A --> UC8
+    A --> UC10
+
+    UC4 ..> UC3 : <<include>>
+    UC5 ..> UC4 : <<include>>
+    UC10 ..> UC9 : <<include>>
