@@ -1,9 +1,9 @@
 -- Skema database PlasticLove (MariaDB 10.4 / XAMPP)
 -- Membuat ulang seluruh struktur. Data produk diisi oleh seed.sql.
 
--- CREATE DATABASE IF NOT EXISTS plasticlove
---   CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
--- USE plasticlove;
+CREATE DATABASE IF NOT EXISTS plasticlove
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE plasticlove;
 
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS audit_logs;

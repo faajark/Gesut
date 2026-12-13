@@ -93,4 +93,4 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Kesalahan server internal' })
 })
 
-app.listen(config.port, () => console.log(`Backend PlasticLove berjalan di http://localhost:${config.port}`))
+export default app
