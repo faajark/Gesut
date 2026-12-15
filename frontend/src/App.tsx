@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AdminLayout } from './components/admin/AdminLayout'
 import { RequireAuth } from './components/admin/RequireAuth'
 import { Layout } from './components/layout/Layout'
@@ -16,7 +16,7 @@ import { useProducts } from './lib/useProducts'
 export default function App() {
   useProducts()
   return (
-    <BrowserRouter>
+    <HashRouter>
       <Routes>
         {/* Halaman publik — pakai Layout dengan navbar user */}
         <Route element={<Layout />}>
@@ -40,6 +40,6 @@ export default function App() {
           </Route>
         </Route>
       </Routes>
-    </BrowserRouter>
+    </HashRouter>
   )
 }
