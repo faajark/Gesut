@@ -5,7 +5,10 @@ import dotenv from 'dotenv'
 dotenv.config()
 
 const sslConfig = process.env.DB_SSL === 'true'
-  ? { ca: fs.readFileSync(process.env.DB_SSL_CA || ''), rejectUnauthorized: true }
+  ? {
+      ...(process.env.DB_SSL_CA ? { ca: fs.readFileSync(process.env.DB_SSL_CA) } : {}),
+      rejectUnauthorized: !!process.env.DB_SSL_CA
+    }
   : { rejectUnauthorized: false }
 
 export const pool = mysql.createPool({
