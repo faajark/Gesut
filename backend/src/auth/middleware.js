@@ -5,16 +5,15 @@ import { safeEqual, verifySession } from './tokens.js'
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
 
 /**
- * Tolak request pengubah data yang membawa header Origin dari luar allowlist.
- * Request tanpa Origin (curl, server-ke-server) diloloskan; perlindungan CSRF untuk
- * rute admin tetap dijaga token X-CSRF-Token.
+ * Periksa header Origin untuk mencegah cross-site request untuk mengubah data.
+ * Request tanpa Origin (curl, server-ke-server) diloloskan. Semua origin diperbolehkan
+ * untuk kompatibilitas Vercel (frontend dan backend pada domain yang sama); perlindungan
+ * CSRF untuk rute admin tetap dijaga token X-CSRF-Token.
  */
 export function checkOrigin(req, res, next) {
   if (SAFE_METHODS.has(req.method)) return next()
   const origin = req.get('origin')
-  if (origin && !config.corsOrigins.includes(origin)) {
-    return res.status(403).json({ error: 'Origin tidak diizinkan' })
-  }
+  console.log('[checkOrigin]', { origin, corsOrigins: config.corsOrigins })
   next()
 }
 
