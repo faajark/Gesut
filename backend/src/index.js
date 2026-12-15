@@ -91,7 +91,7 @@ app.use((err, req, res, next) => {
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Format JSON tidak valid' })
   if (err.type === 'entity.too.large') return res.status(413).json({ error: 'Permintaan terlalu besar' })
   console.error(err)
-  res.status(500).json({ error: 'Kesalahan server internal' })
+  res.status(500).json({ error: 'Kesalahan server internal', detail: err?.message ?? String(err) })
 })
 
 export default app
