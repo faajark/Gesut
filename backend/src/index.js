@@ -78,6 +78,7 @@ app.get('/api/models/:name', serveModel)
 app.get('/uploads/models/:name', serveModel)
 
 app.get('/api/health', (req, res) => res.json({ ok: true }))
+app.get('/health', (req, res) => res.json({ ok: true }))
 app.use('/api/auth', authRouter)
 app.use('/api/products', productsRouter)
 app.use('/api/designs', designsRouter)
