@@ -93,7 +93,7 @@ export function PreviewDialog({ onClose }: Props) {
     setNotice(null)
     setWaLink(null)
 
-    // Bangun pesan WhatsApp secara sinkron agar jendela dapat dibuka segera
+    // Bangun pesan WhatsApp secara sinkron
     const orderMsg = {
       productName: product.name,
       colorName,
@@ -112,9 +112,16 @@ export function PreviewDialog({ onClose }: Props) {
 
     const { url: waUrl } = buildWhatsAppMessage(orderMsg)
 
-    // Buka jendela WhatsApp SEGERA (sinkron) agar tidak diblokir popup blocker.
-    const win = window.open(waUrl, 'plasticlove-whatsapp')
-    if (win) win.opener = null
+    // Buka jendela WhatsApp melalui <a> elemen yang diklik secara programatis.
+    // Pendekatan ini lebih andal dari window.open untuk mencegah popup blocker.
+    const a = document.createElement('a')
+    a.href = waUrl
+    a.target = '_blank'
+    a.rel = 'noopener noreferrer'
+    a.style.display = 'none'
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
 
     // Simpan pesanan ke server secara asinkron di latar belakang
     let saved: Awaited<ReturnType<typeof saveOrder>> | null = null
