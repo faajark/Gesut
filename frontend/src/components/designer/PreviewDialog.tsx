@@ -5,7 +5,7 @@ import { getColorDisplayName } from '../../lib/colors'
 import { WA_NUMBER } from '../../lib/config'
 import { captureMockup, downloadDataUrl, mockupFileName, saveOrder, type MockupImages } from '../../lib/order'
 import { estimatePrice, formatRupiah, getActiveSize, getUnitName } from '../../lib/price'
-import { buildWhatsAppMessage, mockupUrl, WHATSAPP_START_URL } from '../../lib/whatsapp'
+import { buildWhatsAppMessage, WHATSAPP_START_URL } from '../../lib/whatsapp'
 import { useDesignStore } from '../../store/designStore'
 
 interface Props {
@@ -93,12 +93,30 @@ export function PreviewDialog({ onClose }: Props) {
     setNotice(null)
     setWaLink(null)
 
-    // Buka jendela WhatsApp lebih dulu (masih di dalam event klik) agar tidak diblokir popup blocker.
-    // Catatan: tanpa opsi "noopener" agar referensi jendela tetap ada; opener dilepas manual.
-    const win = window.open(WHATSAPP_START_URL, 'plasticlove-whatsapp')
+    // Bangun pesan WhatsApp secara sinkron agar jendela dapat dibuka segera
+    const orderMsg = {
+      productName: product.name,
+      colorName,
+      sizeLabel: sizeDisplay,
+      quantity,
+      unitName,
+      notes,
+      text,
+      hasLogo: logos.length > 0,
+      estimate,
+      orderId: null,
+      mockupFront: null,
+      mockupBack: null,
+      savedToServer: false,
+    }
+
+    const { url: waUrl } = buildWhatsAppMessage(orderMsg)
+
+    // Buka jendela WhatsApp SEGERA (sinkron) agar tidak diblokir popup blocker.
+    const win = window.open(waUrl, 'plasticlove-whatsapp')
     if (win) win.opener = null
 
-    const text = texts.map((t) => t.content.trim()).filter(Boolean).join(' / ')
+    // Simpan pesanan ke server secara asinkron di latar belakang
     let saved: Awaited<ReturnType<typeof saveOrder>> | null = null
     let saveError: string | null = null
 
@@ -113,40 +131,14 @@ export function PreviewDialog({ onClose }: Props) {
       saveError = err instanceof Error ? err.message : 'Desain gagal disimpan ke server.'
     }
 
-    const message = buildWhatsAppMessage({
-      productName: product.name,
-      colorName,
-      sizeLabel: sizeDisplay,
-      quantity,
-      unitName,
-      notes,
-      text,
-      hasLogo: logos.length > 0,
-      estimate,
-      orderId: saved?.orderId ?? null,
-      mockupFront: saved?.mockupFront ?? null,
-      mockupBack: saved?.mockupBack ?? null,
-      savedToServer: saved !== null,
-    })
-
-    if (win && !win.closed) {
-      win.location.href = message.url
-    } else {
-      // Popup diblokir: sediakan tautan manual agar pesanan tetap bisa dikirim.
-      setWaLink(message.url)
-    }
-
     if (saved) {
-      const hasLinks = Boolean(mockupUrl(saved.mockupFront) || mockupUrl(saved.mockupBack))
       setNotice(
-        hasLinks
-          ? `Pesanan #${saved.orderId ?? saved.designId} tersimpan. Tautan gambar mockup sudah ada di pesan WhatsApp — kirim pesan itu ke admin.`
-          : `Pesanan #${saved.orderId ?? saved.designId} tersimpan. Alamat server belum publik, jadi lampirkan gambar mockup secara manual di WhatsApp.`,
+        `Pesanan #${saved.orderId ?? saved.designId} tersimpan. Silakan kirim pesan WhatsApp ke admin.`
       )
     } else {
       downloadBoth()
       setNotice(
-        `Desain belum tercatat di server (${saveError ?? 'tidak diketahui'}). Gambar mockup sudah diunduh — lampirkan manual di WhatsApp.`,
+        `Desain belum tercatat di server (${saveError ?? 'tidak diketahui'}). Gambar mockup sudah diunduh — lampirkan manual di WhatsApp.`
       )
     }
     setPhase('idle')
@@ -224,13 +216,13 @@ export function PreviewDialog({ onClose }: Props) {
         <dl className="mt-4 space-y-1 rounded-lg bg-gray-50 p-3 text-sm">
           <div className="flex justify-between gap-4">
             <dt className="text-gray-500">Produk</dt>
-            <dd className="text-right font-medium">
+            <dd className="text-right font-semibold">
               {product.name} · {colorName} · {sizeDisplay}
             </dd>
           </div>
           <div className="flex justify-between gap-4">
             <dt className="text-gray-500">Jumlah</dt>
-            <dd className="text-right font-medium">
+            <dd className="text-right font-semibold">
               {quantity} {unitName}
             </dd>
           </div>
@@ -242,7 +234,7 @@ export function PreviewDialog({ onClose }: Props) {
           )}
           <div className="flex justify-between gap-4">
             <dt className="text-gray-500">Estimasi harga</dt>
-            <dd className="text-right font-medium">{estimate ?? 'Konfirmasi ke admin'}</dd>
+            <dd className="text-right font-semibold">{estimate ?? 'Konfirmasi ke admin'}</dd>
           </div>
         </dl>
 
