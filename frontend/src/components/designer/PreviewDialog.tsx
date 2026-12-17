@@ -30,7 +30,8 @@ export function PreviewDialog({ onClose }: Props) {
   const [phase, setPhase] = useState<Phase>('capturing')
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
-  const [waLink, setWaLink] = useState<string | null>(null)
+  const [waUrl, setWaUrl] = useState<string | null>(null)
+  const [waText, setWaText] = useState<string | null>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
 
   const product = products[productType]
@@ -110,18 +111,14 @@ export function PreviewDialog({ onClose }: Props) {
       savedToServer: false,
     }
 
-    const { url: waUrl } = buildWhatsAppMessage(orderMsg)
+    const { url: waUrlVal, text: waTextVal } = buildWhatsAppMessage(orderMsg)
 
-    // Buka jendela WhatsApp melalui <a> elemen yang diklik secara programatis.
-    // Pendekatan ini lebih andal dari window.open untuk mencegah popup blocker.
-    const a = document.createElement('a')
-    a.href = waUrl
-    a.target = '_blank'
-    a.rel = 'noopener noreferrer'
-    a.style.display = 'none'
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
+    // Buka WhatsApp di tab baru secara sinkron
+    window.open(waUrlVal, '_blank')
+
+    // Simpan pesan untuk ditampilkan di layar (dapat disalin)
+    setWaUrl(waUrlVal)
+    setWaText(waTextVal)
 
     // Simpan pesanan ke server secara asinkron di latar belakang
     let saved: Awaited<ReturnType<typeof saveOrder>> | null = null
@@ -140,14 +137,17 @@ export function PreviewDialog({ onClose }: Props) {
 
     if (saved) {
       setNotice(
-        `Pesanan #${saved.orderId ?? saved.designId} tersimpan. Silakan kirim pesan WhatsApp ke admin.`
+        `Pesanan #${saved.orderId ?? saved.designId} tersimpan. Pesan WhatsApp telah terbuka di jendela baru.`
       )
     } else {
       downloadBoth()
       setNotice(
-        `Desain belum tercatat di server (${saveError ?? 'tidak diketahui'}). Gambar mockup sudah diunduh — lampirkan manual di WhatsApp.`
+        `Desain belum tercatat di server (${saveError ?? 'tidak diketahui'}). WhatsApp telah terbuka — salin pesan di bawah ini jika perlu.`
       )
     }
+
+    // Tampilkan teks pesan di layar agar dapat disalin jika WhatsApp tidak terisi otomatis
+    setWaLink(waText)
     setPhase('idle')
   }
 
@@ -247,14 +247,23 @@ export function PreviewDialog({ onClose }: Props) {
 
         {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
         {notice && <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{notice}</p>}
-        {waLink && (
-          <p className="mt-3 rounded-lg bg-blue-50 px-3 py-2 text-sm text-blue-800">
-            Jendela WhatsApp diblokir peramban.{' '}
-            <a href={waLink} target="_blank" rel="noreferrer" className="font-medium underline hover:no-underline">
-              Buka WhatsApp secara manual
-            </a>
-            .
-          </p>
+        {waUrl && waText && (
+          <div className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+            <p className="mb-1">Salin pesan berikut ke WhatsApp admin:</p>
+            <textarea
+              readOnly
+              rows={3}
+              className="w-full mb-2 rounded border border-gray-300 bg-gray-50 p-2 text-sm font-mono select-all"
+              value={waText}
+            ></textarea>
+            <button
+              type="button"
+              onClick={() => window.open(waUrl, '_blank')}
+              className="flex items-center gap-1 rounded-lg border border-primary/50 bg-white px-3 py-2 text-xs font-medium text-primary hover:bg-primary/5"
+            >
+              <MessageCircle size={14} /> Buka WhatsApp secara manual
+            </button>
+          </div>
         )}
         {!WA_NUMBER && (
           <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
