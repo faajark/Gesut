@@ -31,31 +31,18 @@ export function mockupUrl(filename: string | null | undefined): string | null {
 }
 
 /**
- * Susun baris teks pesanan. `wa.me` hanya mendukung parameter teks,
- * jadi gambar mockup dikirim sebagai tautan yang bisa diklik admin.
+ * Susun baris teks pesanan WhatsApp yang singkat.
+ * Admin dapat melihat detail lengkap (mockup, elemen desain, dll.) langsung di halaman admin.
  */
 export function buildOrderLines(o: OrderMessage): string[] {
-  const front = mockupUrl(o.mockupFront)
-  const back = mockupUrl(o.mockupBack)
-  const hasLinks = Boolean(front || back)
   const unit = o.unitName ?? 'pcs'
-  const cleanNotes = o.notes?.trim() ?? ''
-
   return [
-    'Halo, saya ingin memesan plastik print dengan desain berikut:',
+    'Halo, saya ingin memesan plastik print.',
     ...(o.orderId ? [`- No. pesanan: #${o.orderId}`] : []),
     `- Produk: ${o.productName}`,
-    `- Warna: ${o.colorName}`,
     `- Ukuran: ${o.sizeLabel}`,
     `- Jumlah: ${o.quantity} ${unit}`,
-    ...(cleanNotes ? [`- Catatan: ${cleanNotes.replace(/\n/g, ' / ')}`] : []),
-    `- Logo: ${o.hasLogo ? 'ada' : 'tidak ada'}`,
-    `- Teks: ${o.text.trim() ? o.text.trim().replace(/\n/g, ' / ') : 'tidak ada'}`,
     `- Estimasi harga: ${o.estimate ?? 'mohon info harga'}`,
-    ...(front ? [`- Mockup depan: ${front}`] : []),
-    ...(back ? [`- Mockup belakang: ${back}`] : []),
-    ...(hasLinks ? ['Klik tautan di atas untuk melihat hasil mockup (depan dan belakang).'] : []),
-    ...(o.savedToServer ? [] : ['Catatan: desain belum tersimpan di server.']),
   ]
 }
 
