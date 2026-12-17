@@ -2,7 +2,7 @@ import { Router } from 'express'
 import { pool } from '../db/pool.js'
 import { audit } from '../auth/audit.js'
 import { adminOnly, requireRole } from '../auth/middleware.js'
-import { logosDir, mockupsDir, removeFile } from '../lib/files.js'
+import { deleteFromCloudinary } from '../lib/files.js'
 
 const router = Router()
 
@@ -10,7 +10,15 @@ const STATUSES = ['baru', 'diproses', 'selesai', 'batal']
 const MAX_QUANTITY = 1_000_000
 const DESIGN_WINDOW_MINUTES = 30
 
-/** path-to-regexp v8 (Express 5) tidak mendukung regex parameter, jadi id divalidasi manual. */
+/** Ekstrak public_id dari URL Cloudinary (format: .../upload/<folder>/<public_id>.<ext>). */
+const cloudinaryPublicId = (url) => {
+  try {
+    const m = url.match(/\/upload\/(?:v\d+\/)?(.+?)(?:\.\w+)?$/)
+    return m ? m[1] : null
+  } catch {
+    return null
+  }
+}
 const parseId = (value) => {
   // Hanya angka atau string digit; array/objek (mis. [1]) tidak boleh lolos lewat konversi Number().
   if (typeof value !== 'number' && !(typeof value === 'string' && /^\d{1,10}$/.test(value))) return null
@@ -174,12 +182,12 @@ router.delete('/:id', adminOnly, requireRole('owner'), async (req, res, next) =>
     }
     await conn.commit()
 
-    // Berkas dihapus setelah commit; kegagalan di sini tidak membatalkan penghapusan data.
+    // Berkas Cloudinary dihapus setelah commit; kegagalan di sini tidak membatalkan penghapusan data.
     await Promise.all([
-      removeFile(mockupsDir, front),
-      removeFile(mockupsDir, back),
-      ...logos.map((l) => removeFile(logosDir, l.content)),
-    ]).catch((e) => console.error('Gagal menghapus berkas:', e.message))
+      front ? deleteFromCloudinary(cloudinaryPublicId(front)) : null,
+      back ? deleteFromCloudinary(cloudinaryPublicId(back)) : null,
+      ...logos.map((l) => l.content ? deleteFromCloudinary(cloudinaryPublicId(l.content)) : null),
+    ]).catch((e) => console.error('Gagal menghapus berkas Cloudinary:', e.message))
 
     await audit(req, 'order_deleted', 'order', id, { design_id: designId })
     res.status(204).end()
