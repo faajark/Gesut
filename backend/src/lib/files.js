@@ -1,5 +1,21 @@
+import crypto from 'node:crypto'
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { v2 as cloudinary } from 'cloudinary'
 import { CloudinaryStorage } from 'multer-storage-cloudinary'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+export const uploadsRoot = path.join(__dirname, '..', '..', 'uploads')
+export const mockupsDir = path.join(uploadsRoot, 'mockups')
+export const logosDir = path.join(uploadsRoot, 'logos')
+export const modelsDir = path.join(uploadsRoot, 'models')
+
+/** Nama berkas sah: 32 heksa (128 bit) + ekstensi dari daftar putih. Mencegah path traversal. */
+export const FILE_NAME_RE = /^[a-f0-9]{32}\.(png|jpg|webp)$/
+
+/** Nama berkas model 3D (Blender GLB/GLTF). Aman dari path traversal. */
+export const MODEL_NAME_RE = /^[a-zA-Z0-9_.-]+\.(glb|gltf|bin)$/i
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
