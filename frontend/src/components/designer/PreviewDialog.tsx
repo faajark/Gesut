@@ -116,7 +116,14 @@ export function PreviewDialog({ onClose }: Props) {
     // Buka WhatsApp di tab baru secara sinkron
     window.open(waUrlVal, '_blank')
 
-    // Simpan pesan untuk ditampilkan di layar (dapat disalin)
+    // Salin pesan ke clipboard agar dapat dipaste di WhatsApp jika tidak terisi otomatis
+    try {
+      await navigator.clipboard.writeText(waTextVal)
+    } catch {
+      // Clipboard API tidak tersedia (mis. non-HTTPS), abaikan
+    }
+
+    // Simpan pesan untuk ditampilkan di layar
     setWaUrl(waUrlVal)
     setWaText(waTextVal)
 
