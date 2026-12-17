@@ -50,48 +50,19 @@ function downloadFile(url: string, filename: string) {
   a.remove()
 }
 
-/** Logo pelanggan privat: diambil lewat rute admin (butuh login) lalu ditampilkan & bisa diunduh dari blob. */
-function LogoAsset({ name, index }: { name: string; index: number }) {
-  const [src, setSrc] = useState<string | null>(null)
-  const [failed, setFailed] = useState(false)
+/** Logo pelanggan privat: ditampilkan langsung dari URL Cloudinary (secure_url). */
+function LogoAsset({ url, index }: { url: string; index: number }) {
+  if (!url) return null
 
-  useEffect(() => {
-    let url: string | null = null
-    let cancelled = false
-    api
-      .logoBlob(name)
-      .then((blob) => {
-        if (cancelled) return
-        url = URL.createObjectURL(blob)
-        setSrc(url)
-      })
-      .catch(() => {
-        if (!cancelled) setFailed(true)
-      })
-    return () => {
-      cancelled = true
-      if (url) URL.revokeObjectURL(url)
-    }
-  }, [name])
-
-  if (failed) {
-    return (
-      <span className="inline-flex items-center gap-1 text-xs text-gray-400">
-        <ImageOff size={14} /> Gagal dimuat
-      </span>
-    )
-  }
-  if (!src) return <Loader2 size={14} className="animate-spin text-gray-400" />
-
-  const ext = name.split('.').pop() || 'png'
+  const ext = url.split('.').pop() || 'png'
   return (
     <div className="flex items-center gap-2">
-      <a href={src} target="_blank" rel="noreferrer" title="Buka logo ukuran penuh">
-        <img src={src} alt={`Logo ${index + 1}`} className="h-9 w-9 rounded border border-gray-200 bg-white object-contain" />
+      <a href={url} target="_blank" rel="noreferrer" title="Buka logo ukuran penuh">
+        <img src={url} alt={`Logo ${index + 1}`} className="h-9 w-9 rounded border border-gray-200 bg-white object-contain" />
       </a>
       <button
         type="button"
-        onClick={() => downloadFile(src, `logo-${index + 1}.${ext}`)}
+        onClick={() => downloadFile(url, `logo-${index + 1}.${ext}`)}
         className="inline-flex items-center gap-1 rounded-md border border-gray-200 bg-white px-2 py-1 text-xs font-medium text-primary hover:bg-primary/5"
       >
         <Download size={12} /> Unduh logo
@@ -345,7 +316,7 @@ function OrderDetailDialog({ orderId, isOwner, onClose, onChanged, onDeleted }: 
                               {el.side === 'front' ? 'Depan' : 'Belakang'}
                             </span>
                             {el.type === 'logo' && el.content ? (
-                              <LogoAsset name={el.content} index={currentLogoIdx} />
+                              <LogoAsset url={el.content} index={currentLogoIdx} />
                             ) : (
                               <span className="flex min-w-0 items-center gap-1.5 truncate font-medium text-gray-800">
                                 {el.color && (
