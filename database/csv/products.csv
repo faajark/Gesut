@@ -1,0 +1,4 @@
+id,name,type,description,model_file,model_offset,image_url,is_active,created_at
+1,Plastik HD,hd,Kantong High Density, tipis tapi kuat. Cocok untuk kantong belanja dan toko.,,,,,1,
+3,Plastik PP,pp,Polypropylene mengkilap dan kaku. Cocok untuk kemasan yang ingin terlihat rapi.,,,,,1,
+4,Plastik Kemasan,kemasan,Kemasan berdiri (standing pouch) untuk produk UMKM seperti makanan dan kopi.,,,,,1,

@@ -1,0 +1,33 @@
+id,product_id,kind,value,label,sort_order
+1,1,color,#e6f1f7,Bening,1
+2,1,color,#f5f5f5,Putih,2
+3,1,color,#1f1f1f,Hitam,3
+4,1,color,#d62828,Merah,4
+5,1,color,#facc15,Kuning,5
+6,1,color,#15803d,Hijau,6
+7,1,color,#1d4ed8,Biru,7
+8,1,color,#7e22ce,Ungu,8
+9,1,color,#f472b6,Pink,9
+10,1,color,#f97316,Orange,10
+11,1,size,17-24,Uk. 17 / 24,1
+12,1,size,28-35,Uk. 28 / 35,2
+13,1,size,40-50,Uk. 40 / 50,3
+14,3,color,#eaf6fb,Bening,1
+15,3,color,#f5f5f5,Putih,2
+16,3,color,#1f1f1f,Hitam,3
+17,3,color,#d62828,Merah,4
+18,3,color,#1d4ed8,Biru,5
+19,3,color,#15803d,Hijau,6
+20,3,size,15x30,15 x 30 cm,1
+21,3,size,20x35,20 x 35 cm,2
+22,3,size,23x35,23 x 35 cm,3
+23,4,color,#f5f5f5,Putih,1
+24,4,color,#1f1f1f,Hitam,2
+25,4,color,#d62828,Merah,3
+26,4,color,#1d4ed8,Biru,4
+27,4,color,#15803d,Hijau,5
+28,4,color,#facc15,Kuning,6
+29,4,color,#7c4a21,Cokelat,7
+30,4,size,15x30,15 x 30 cm,1
+31,4,size,20x35,20 x 35 cm,2
+32,4,size,23x35,23 x 35 cm,3

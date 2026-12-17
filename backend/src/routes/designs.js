@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import multer from 'multer'
 import { pool } from '../db/pool.js'
-import { logosDir, mockupsDir, removeFile, saveImage, sniffImage } from '../lib/files.js'
+import { storage, uploadBufferToCloudinary, sniffImage } from '../lib/files.js'
 
 const router = Router()
 
@@ -13,9 +13,9 @@ const clamp01 = (v) => Math.min(1, Math.max(-1, Number(v) || 0))
 const clampScale = (v) => Math.min(1, Math.max(0.01, Number(v) || 0.5))
 const validSide = (v) => (v === 'back' ? 'back' : 'front')
 
-// Berkas ditahan di memori dulu; isinya diperiksa (magic bytes) sebelum ditulis ke disk.
+// Berkas diunggah langsung ke Cloudinary via multer-storage-cloudinary.
 const receive = multer({
-  storage: multer.memoryStorage(),
+  storage,
   limits: { fileSize: 5 * 1024 * 1024, files: MAX_LOGOS + 2, fields: 20, fieldSize: 200 * 1024 },
 }).fields([
   { name: 'logo', maxCount: MAX_LOGOS },
@@ -24,7 +24,6 @@ const receive = multer({
 ])
 
 // POST /api/designs — simpan desain pelanggan (tanpa auth).
-// body: { product_id, warna, elements?: [{ type: 'logo'|'text', side?, fileIndex?, ... }] }
 router.post('/', (req, res, next) => {
   receive(req, res, (err) => {
     if (!err) return next()
@@ -33,7 +32,6 @@ router.post('/', (req, res, next) => {
     res.status(400).json({ error: message })
   })
 }, async (req, res, next) => {
-  const written = [] // { dir, name } — dibersihkan bila penyimpanan gagal
   let conn
   try {
     const { product_id, warna, elements } = req.body
@@ -54,10 +52,10 @@ router.post('/', (req, res, next) => {
       return res.status(400).json({ error: `Maksimal ${MAX_ELEMENTS} elemen per desain` })
     }
 
-    const [rows] = await pool.query('SELECT id FROM products WHERE id = ? AND is_active = 1', [product_id])
-    if (rows.length === 0) return res.status(404).json({ error: 'Produk tidak ditemukan' })
+    const [prodRows] = await pool.query('SELECT id FROM products WHERE id = ? AND is_active = 1', [product_id])
+    if (prodRows.length === 0) return res.status(404).json({ error: 'Produk tidak ditemukan' })
 
-    // Validasi isi semua berkas SEBELUM menulis apa pun.
+    // Validasi isi semua berkas SEBELUM diunggah ke Cloudinary.
     const files = req.files ?? {}
     const check = (list, allowed, label) => {
       for (const f of list) {
@@ -71,16 +69,18 @@ router.post('/', (req, res, next) => {
       check([...(files.mockup_front ?? []), ...(files.mockup_back ?? [])], ['png', 'jpg'], 'Mockup')
     if (problem) return res.status(400).json({ error: problem })
 
-    const saveOne = async (dir, file, allowed) => {
-      const name = await saveImage(dir, file.buffer, allowed)
-      written.push({ dir, name })
-      return name
+    // Unggah semua berkas ke Cloudinary dan ambil secure_url.
+    const logoUrls = []
+    for (const f of files.logo ?? []) {
+      const result = await uploadBufferToCloudinary(f.buffer)
+      logoUrls.push(result.secure_url)
     }
-
-    const logoNames = []
-    for (const f of files.logo ?? []) logoNames.push(await saveOne(logosDir, f, ['png', 'jpg', 'webp']))
-    const mockupFront = files.mockup_front?.[0] ? await saveOne(mockupsDir, files.mockup_front[0], ['png', 'jpg']) : null
-    const mockupBack = files.mockup_back?.[0] ? await saveOne(mockupsDir, files.mockup_back[0], ['png', 'jpg']) : null
+    const mockupFrontUrl = files.mockup_front?.[0]
+      ? (await uploadBufferToCloudinary(files.mockup_front[0].buffer)).secure_url
+      : null
+    const mockupBackUrl = files.mockup_back?.[0]
+      ? (await uploadBufferToCloudinary(files.mockup_back[0].buffer)).secure_url
+      : null
 
     const elementsToSave = []
     if (Array.isArray(parsedElements)) {
@@ -88,9 +88,9 @@ router.post('/', (req, res, next) => {
         if (!e || typeof e !== 'object') continue
         let item = null
         if (e.type === 'logo') {
-          const name = logoNames[Number(e.fileIndex)]
-          if (!name) continue
-          item = { type: 'logo', side: validSide(e.side), content: name, color: null }
+          const url = logoUrls[Number(e.fileIndex)]
+          if (!url) continue
+          item = { type: 'logo', side: validSide(e.side), content: url, color: null }
         } else if (e.type === 'text' && typeof e.content === 'string' && e.content.trim()) {
           item = {
             type: 'text',
@@ -112,7 +112,7 @@ router.post('/', (req, res, next) => {
     await conn.beginTransaction()
     const [designResult] = await conn.query(
       'INSERT INTO designs (product_id, warna, mockup_front, mockup_back) VALUES (?, ?, ?, ?)',
-      [product_id, isValidHex(warna) ? warna : null, mockupFront, mockupBack],
+      [product_id, isValidHex(warna) ? warna : null, mockupFrontUrl, mockupBackUrl],
     )
     const designId = designResult.insertId
     for (const e of elementsToSave) {
@@ -124,10 +124,9 @@ router.post('/', (req, res, next) => {
     }
     await conn.commit()
 
-    res.status(201).json({ id: designId, mockup_front: mockupFront, mockup_back: mockupBack })
+    res.status(201).json({ id: designId, mockup_front: mockupFrontUrl, mockup_back: mockupBackUrl })
   } catch (err) {
     if (conn) await conn.rollback().catch(() => {})
-    await Promise.all(written.map((w) => removeFile(w.dir, w.name).catch(() => {})))
     next(err)
   } finally {
     conn?.release()
@@ -135,4 +134,3 @@ router.post('/', (req, res, next) => {
 })
 
 export default router
-
