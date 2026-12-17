@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import multer from 'multer'
 import { pool } from '../db/pool.js'
-import { storage, uploadBufferToCloudinary, sniffImage } from '../lib/files.js'
+import { storage } from '../lib/files.js'
 
 const router = Router()
 
@@ -55,11 +55,15 @@ router.post('/', (req, res, next) => {
     const [prodRows] = await pool.query('SELECT id FROM products WHERE id = ? AND is_active = 1', [product_id])
     if (prodRows.length === 0) return res.status(404).json({ error: 'Produk tidak ditemukan' })
 
-    // Validasi isi semua berkas SEBELUM diunggah ke Cloudinary.
+    // Validasi isi semua berkas SEBELUM disimpan ke database.
+    // Dengan multer-storage-cloudinary, berkas sudah diunggah ke Cloudinary dan tersedia
+    // sebagai req.files dengan properti path (secure_url) dan filename (public_id).
     const files = req.files ?? {}
     const check = (list, allowed, label) => {
       for (const f of list) {
-        const ext = sniffImage(f.buffer)
+        // mimetype dari multer sudah mencerminkan tipe file asli
+        const mime = f.mimetype || ''
+        const ext = mime.split('/').pop()
         if (!ext || !allowed.includes(ext)) return `${label} bukan gambar ${allowed.join('/').toUpperCase()} yang valid`
       }
       return null
@@ -69,17 +73,16 @@ router.post('/', (req, res, next) => {
       check([...(files.mockup_front ?? []), ...(files.mockup_back ?? [])], ['png', 'jpg'], 'Mockup')
     if (problem) return res.status(400).json({ error: problem })
 
-    // Unggah semua berkas ke Cloudinary dan ambil secure_url.
+    // Ambil secure_url dari hasil unggahan Cloudinary (multer-storage-cloudinary).
     const logoUrls = []
     for (const f of files.logo ?? []) {
-      const result = await uploadBufferToCloudinary(f.buffer)
-      logoUrls.push(result.secure_url)
+      logoUrls.push(f.path || f.url || '')
     }
     const mockupFrontUrl = files.mockup_front?.[0]
-      ? (await uploadBufferToCloudinary(files.mockup_front[0].buffer)).secure_url
+      ? (files.mockup_front[0].path || files.mockup_front[0].url || '')
       : null
     const mockupBackUrl = files.mockup_back?.[0]
-      ? (await uploadBufferToCloudinary(files.mockup_back[0].buffer)).secure_url
+      ? (files.mockup_back[0].path || files.mockup_back[0].url || '')
       : null
 
     const elementsToSave = []
