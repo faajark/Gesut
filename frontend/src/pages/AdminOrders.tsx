@@ -40,14 +40,25 @@ function Badge({ status }: { status: OrderStatus }) {
   )
 }
 
-function downloadFile(url: string, filename: string) {
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  a.rel = 'noopener'
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
+/** Unduh gambar dari URL (termasuk cross-origin Cloudinary) sebagai file. */
+async function downloadFile(url: string, filename: string) {
+  try {
+    const res = await fetch(url)
+    if (!res.ok) throw new Error('Gagal mengunduh gambar')
+    const blob = await res.blob()
+    const blobUrl = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = blobUrl
+    a.download = filename
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    URL.revokeObjectURL(blobUrl)
+  } catch (err) {
+    console.error('Unduh gagal:', err)
+    // Fallback: buka URL di tab baru
+    window.open(url, '_blank')
+  }
 }
 
 /** Logo pelanggan privat: ditampilkan langsung dari URL Cloudinary (secure_url). */
