@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import multer from 'multer'
 import { pool } from '../db/pool.js'
-import { storage } from '../lib/files.js'
+import { storage, uploadBufferToCloudinary, sniffImage } from '../lib/files.js'
 
 const router = Router()
 
@@ -13,9 +13,9 @@ const clamp01 = (v) => Math.min(1, Math.max(-1, Number(v) || 0))
 const clampScale = (v) => Math.min(1, Math.max(0.01, Number(v) || 0.5))
 const validSide = (v) => (v === 'back' ? 'back' : 'front')
 
-// Berkas diunggah langsung ke Cloudinary via multer-storage-cloudinary.
+// Gunakan memoryStorage agar buffer tetap tersedia, baru diunggah ke Cloudinary secara manual.
 const receive = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024, files: MAX_LOGOS + 2, fields: 20, fieldSize: 200 * 1024 },
 }).fields([
   { name: 'logo', maxCount: MAX_LOGOS },
@@ -55,15 +55,10 @@ router.post('/', (req, res, next) => {
     const [prodRows] = await pool.query('SELECT id FROM products WHERE id = ? AND is_active = 1', [product_id])
     if (prodRows.length === 0) return res.status(404).json({ error: 'Produk tidak ditemukan' })
 
-    // Validasi isi semua berkas SEBELUM disimpan ke database.
-    // Dengan multer-storage-cloudinary, berkas sudah diunggah ke Cloudinary dan tersedia
-    // sebagai req.files dengan properti path (secure_url) dan filename (public_id).
     const files = req.files ?? {}
     const check = (list, allowed, label) => {
       for (const f of list) {
-        // mimetype dari multer sudah mencerminkan tipe file asli
-        const mime = f.mimetype || ''
-        const ext = mime.split('/').pop()
+        const ext = sniffImage(f.buffer)
         if (!ext || !allowed.includes(ext)) return `${label} bukan gambar ${allowed.join('/').toUpperCase()} yang valid`
       }
       return null
@@ -73,16 +68,17 @@ router.post('/', (req, res, next) => {
       check([...(files.mockup_front ?? []), ...(files.mockup_back ?? [])], ['png', 'jpg'], 'Mockup')
     if (problem) return res.status(400).json({ error: problem })
 
-    // Ambil secure_url dari hasil unggahan Cloudinary (multer-storage-cloudinary).
+    // Unggah semua berkas ke Cloudinary dan ambil secure_url.
     const logoUrls = []
     for (const f of files.logo ?? []) {
-      logoUrls.push(f.path || f.url || '')
+      const result = await uploadBufferToCloudinary(f.buffer)
+      logoUrls.push(result.secure_url)
     }
     const mockupFrontUrl = files.mockup_front?.[0]
-      ? (files.mockup_front[0].path || files.mockup_front[0].url || '')
+      ? (await uploadBufferToCloudinary(files.mockup_front[0].buffer)).secure_url
       : null
     const mockupBackUrl = files.mockup_back?.[0]
-      ? (files.mockup_back[0].path || files.mockup_back[0].url || '')
+      ? (await uploadBufferToCloudinary(files.mockup_back[0].buffer)).secure_url
       : null
 
     const elementsToSave = []
@@ -130,6 +126,7 @@ router.post('/', (req, res, next) => {
     res.status(201).json({ id: designId, mockup_front: mockupFrontUrl, mockup_back: mockupBackUrl })
   } catch (err) {
     if (conn) await conn.rollback().catch(() => {})
+    console.error('POST /api/designs error:', err)
     next(err)
   } finally {
     conn?.release()
