@@ -24,6 +24,7 @@ export function PreviewDialog({ onClose }: Props) {
   const quantity = useDesignStore((s) => s.quantity)
   const notes = useDesignStore((s) => s.notes)
   const logos = useDesignStore((s) => s.logos)
+  const texts = useDesignStore((s) => s.texts)
 
   const [images, setImages] = useState<MockupImages | null>(null)
   const [phase, setPhase] = useState<Phase>('capturing')
