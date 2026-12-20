@@ -32,6 +32,7 @@ export function PreviewDialog({ onClose }: Props) {
   const [notice, setNotice] = useState<string | null>(null)
   const [waUrl, setWaUrl] = useState<string | null>(null)
   const [waText, setWaText] = useState<string | null>(null)
+  const [savedOrderId, setSavedOrderId] = useState<number | null>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
 
   const product = products[productType]
@@ -95,7 +96,7 @@ export function PreviewDialog({ onClose }: Props) {
     setWaUrl(null)
     setWaText(null)
 
-    // Bangun pesan WhatsApp secara sinkron
+    // Bangun pesan WhatsApp secara sinkron (menggunakan savedOrderId jika sudah tersedia)
     const orderMsg = {
       productName: product.name,
       colorName,
@@ -106,10 +107,10 @@ export function PreviewDialog({ onClose }: Props) {
       text: texts.map((t) => t.content.trim()).filter(Boolean).join(' / '),
       hasLogo: logos.length > 0,
       estimate,
-      orderId: null,
+      orderId: savedOrderId,
       mockupFront: null,
       mockupBack: null,
-      savedToServer: false,
+      savedToServer: savedOrderId !== null,
     }
 
     const { url: waUrlVal, text: waTextVal } = buildWhatsAppMessage(orderMsg)
@@ -144,8 +145,10 @@ export function PreviewDialog({ onClose }: Props) {
     }
 
     if (saved) {
+      const newOrderId = saved.orderId ?? saved.designId
+      setSavedOrderId(newOrderId)
       setNotice(
-        `Pesanan #${saved.orderId ?? saved.designId} tersimpan. Pesan WhatsApp telah terbuka di jendela baru.`
+        `Pesanan #${newOrderId} tersimpan. Pesan WhatsApp telah terbuka di jendela baru.`
       )
     } else {
       downloadBoth()
@@ -153,8 +156,6 @@ export function PreviewDialog({ onClose }: Props) {
         `Desain belum tercatat di server (${saveError ?? 'tidak diketahui'}). WhatsApp telah terbuka — salin pesan di bawah ini jika perlu.`
       )
     }
-
-    // Tampilkan teks pesan di layar agar dapat disalin jika WhatsApp tidak terisi otomatis
     setPhase('idle')
   }
 
@@ -313,6 +314,16 @@ export function PreviewDialog({ onClose }: Props) {
               </>
             )}
           </button>
+          {savedOrderId && (
+            <button
+              type="button"
+              onClick={sendToWhatsApp}
+              disabled={busy}
+              className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 font-medium text-white hover:bg-blue-700 disabled:opacity-60"
+            >
+              <MessageCircle size={18} /> Kirim Ulang WhatsApp (#{savedOrderId})
+            </button>
+          )}
         </div>
       </div>
     </div>
