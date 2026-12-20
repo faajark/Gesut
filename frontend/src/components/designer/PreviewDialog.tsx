@@ -30,9 +30,6 @@ export function PreviewDialog({ onClose }: Props) {
   const [phase, setPhase] = useState<Phase>('capturing')
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
-  const [waUrl, setWaUrl] = useState<string | null>(null)
-  const [waText, setWaText] = useState<string | null>(null)
-  const [savedOrderId, setSavedOrderId] = useState<number | null>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
 
   const product = products[productType]
@@ -93,43 +90,8 @@ export function PreviewDialog({ onClose }: Props) {
     if (!images) return
     setError(null)
     setNotice(null)
-    setWaUrl(null)
-    setWaText(null)
 
-    // Bangun pesan WhatsApp secara sinkron (menggunakan savedOrderId jika sudah tersedia)
-    const orderMsg = {
-      productName: product.name,
-      colorName,
-      sizeLabel: sizeDisplay,
-      quantity,
-      unitName,
-      notes,
-      text: texts.map((t) => t.content.trim()).filter(Boolean).join(' / '),
-      hasLogo: logos.length > 0,
-      estimate,
-      orderId: savedOrderId,
-      mockupFront: null,
-      mockupBack: null,
-      savedToServer: savedOrderId !== null,
-    }
-
-    const { url: waUrlVal, text: waTextVal } = buildWhatsAppMessage(orderMsg)
-
-    // Buka WhatsApp di tab baru secara sinkron
-    window.open(waUrlVal, '_blank')
-
-    // Salin pesan ke clipboard agar dapat dipaste di WhatsApp jika tidak terisi otomatis
-    try {
-      await navigator.clipboard.writeText(waTextVal)
-    } catch {
-      // Clipboard API tidak tersedia (mis. non-HTTPS), abaikan
-    }
-
-    // Simpan pesan untuk ditampilkan di layar (dapat disalin)
-    setWaUrl(waUrlVal)
-    setWaText(waTextVal)
-
-    // Simpan pesanan ke server secara asinkron di latar belakang
+    // Simpan pesanan ke server terlebih dahulu agar orderId tersedia
     let saved: Awaited<ReturnType<typeof saveOrder>> | null = null
     let saveError: string | null = null
 
@@ -144,18 +106,42 @@ export function PreviewDialog({ onClose }: Props) {
       saveError = err instanceof Error ? err.message : 'Desain gagal disimpan ke server.'
     }
 
-    if (saved) {
-      const newOrderId = saved.orderId ?? saved.designId
-      setSavedOrderId(newOrderId)
-      setNotice(
-        `Pesanan #${newOrderId} tersimpan. Pesan WhatsApp telah terbuka di jendela baru.`
-      )
-    } else {
+    if (!saved) {
       downloadBoth()
       setNotice(
-        `Desain belum tercatat di server (${saveError ?? 'tidak diketahui'}). WhatsApp telah terbuka — salin pesan di bawah ini jika perlu.`
+        `Desain belum tercatat di server (${saveError ?? 'tidak diketahui'}). Gambar mockup sudah diunduh — lampirkan manual di WhatsApp.`
       )
+      setPhase('idle')
+      return
     }
+
+    const newOrderId = saved.orderId ?? saved.designId
+
+    // Bangun pesan WhatsApp dengan orderId yang sudah tersedia
+    const orderMsg = {
+      productName: product.name,
+      colorName,
+      sizeLabel: sizeDisplay,
+      quantity,
+      unitName,
+      notes,
+      text: texts.map((t) => t.content.trim()).filter(Boolean).join(' / '),
+      hasLogo: logos.length > 0,
+      estimate,
+      orderId: newOrderId,
+      mockupFront: saved.mockupFront ?? null,
+      mockupBack: saved.mockupBack ?? null,
+      savedToServer: true,
+    }
+
+    const { url: waUrlVal } = buildWhatsAppMessage(orderMsg)
+
+    // Buka WhatsApp di tab baru dengan pesan yang sudah lengkap (termasuk no. pesanan)
+    window.open(waUrlVal, '_blank')
+
+    setNotice(
+      `Pesanan #${newOrderId} tersimpan. WhatsApp telah terbuka — silakan kirim pesan ke admin.`
+    )
     setPhase('idle')
   }
 
@@ -255,24 +241,6 @@ export function PreviewDialog({ onClose }: Props) {
 
         {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
         {notice && <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{notice}</p>}
-        {waUrl && waText && (
-          <div className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
-            <p className="mb-1">Salin pesan berikut ke WhatsApp admin:</p>
-            <textarea
-              readOnly
-              rows={3}
-              className="w-full mb-2 rounded border border-gray-300 bg-gray-50 p-2 text-sm font-mono select-all"
-              value={waText}
-            ></textarea>
-            <button
-              type="button"
-              onClick={() => window.open(waUrl, '_blank')}
-              className="flex items-center gap-1 rounded-lg border border-primary/50 bg-white px-3 py-2 text-xs font-medium text-primary hover:bg-primary/5"
-            >
-              <MessageCircle size={14} /> Buka WhatsApp secara manual
-            </button>
-          </div>
-        )}
         {!WA_NUMBER && (
           <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
             Nomor WhatsApp admin belum diatur (VITE_WA_NUMBER). WhatsApp akan terbuka tanpa tujuan.
@@ -314,16 +282,6 @@ export function PreviewDialog({ onClose }: Props) {
               </>
             )}
           </button>
-          {savedOrderId && (
-            <button
-              type="button"
-              onClick={sendToWhatsApp}
-              disabled={busy}
-              className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 font-medium text-white hover:bg-blue-700 disabled:opacity-60"
-            >
-              <MessageCircle size={18} /> Kirim Ulang WhatsApp (#{savedOrderId})
-            </button>
-          )}
         </div>
       </div>
     </div>
