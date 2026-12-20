@@ -37,12 +37,11 @@ export function mockupUrl(filename: string | null | undefined): string | null {
 export function buildOrderLines(o: OrderMessage): string[] {
   const unit = o.unitName ?? 'pcs'
   return [
-    'Halo, saya ingin memesan plastik print.',
-    ...(o.orderId ? [`- No. pesanan: #${o.orderId}`] : []),
+    'Halo, saya ingin memesan plastik print dengan detail berikut :',
+    `- No. pesanan: #${o.orderId}`,
     `- Produk: ${o.productName}`,
     `- Ukuran: ${o.sizeLabel}`,
     `- Jumlah: ${o.quantity} ${unit}`,
-    `- Estimasi harga: ${o.estimate ?? 'mohon info harga'}`,
   ]
 }
 
