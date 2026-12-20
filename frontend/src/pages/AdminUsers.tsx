@@ -427,8 +427,7 @@ export function AdminUsers() {
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Pengguna Admin</h1>
             <p className="mt-1 text-sm text-gray-600">
-              Kelola akun pengelola PlasticLove. Akun dinonaktifkan—tidak dihapus—agar jejak tindakannya pada log audit
-              tetap utuh.
+              Kelola akun pengelola Gesut2.
             </p>
           </div>
           <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">

@@ -30,7 +30,7 @@ export function AdminLayout() {
                 <ShieldCheck size={18} />
               </span>
               <div className="leading-tight">
-                <p className="text-sm font-bold text-gray-900">GesutPlastik</p>
+                <p className="text-sm font-bold text-gray-900">Gesut2 Screen Printing</p>
                 <p className="text-[11px] font-medium text-gray-500">Panel Admin</p>
               </div>
             </div>
