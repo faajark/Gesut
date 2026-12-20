@@ -5,7 +5,7 @@ import { getColorDisplayName } from '../../lib/colors'
 import { WA_NUMBER } from '../../lib/config'
 import { captureMockup, downloadDataUrl, mockupFileName, saveOrder, type MockupImages } from '../../lib/order'
 import { estimatePrice, formatRupiah, getActiveSize, getUnitName } from '../../lib/price'
-import { buildWhatsAppMessage, WHATSAPP_START_URL } from '../../lib/whatsapp'
+import { buildWhatsAppMessage } from '../../lib/whatsapp'
 import { useDesignStore } from '../../store/designStore'
 
 interface Props {
@@ -24,7 +24,6 @@ export function PreviewDialog({ onClose }: Props) {
   const quantity = useDesignStore((s) => s.quantity)
   const notes = useDesignStore((s) => s.notes)
   const logos = useDesignStore((s) => s.logos)
-  const texts = useDesignStore((s) => s.texts)
 
   const [images, setImages] = useState<MockupImages | null>(null)
   const [phase, setPhase] = useState<Phase>('capturing')
@@ -92,7 +91,8 @@ export function PreviewDialog({ onClose }: Props) {
     if (!images) return
     setError(null)
     setNotice(null)
-    setWaLink(null)
+    setWaUrl(null)
+    setWaText(null)
 
     // Bangun pesan WhatsApp secara sinkron
     const orderMsg = {
@@ -102,7 +102,7 @@ export function PreviewDialog({ onClose }: Props) {
       quantity,
       unitName,
       notes,
-      text,
+      text: texts.map((t) => t.content.trim()).filter(Boolean).join(' / '),
       hasLogo: logos.length > 0,
       estimate,
       orderId: null,
@@ -123,7 +123,7 @@ export function PreviewDialog({ onClose }: Props) {
       // Clipboard API tidak tersedia (mis. non-HTTPS), abaikan
     }
 
-    // Simpan pesan untuk ditampilkan di layar
+    // Simpan pesan untuk ditampilkan di layar (dapat disalin)
     setWaUrl(waUrlVal)
     setWaText(waTextVal)
 
@@ -154,7 +154,6 @@ export function PreviewDialog({ onClose }: Props) {
     }
 
     // Tampilkan teks pesan di layar agar dapat disalin jika WhatsApp tidak terisi otomatis
-    setWaLink(waText)
     setPhase('idle')
   }
 
