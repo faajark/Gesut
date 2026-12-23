@@ -32,3 +32,11 @@ npm-debug.log*
 
 # OS
 Thumbs.db
+
+# Documented files (kept locally, not on GitHub)
+tugasakhir/
+text/
+DOKUMENTASI_PROJECT.md
+PANDUAN_PINDAH_LAPTOP.md
+arsitektur-sistem-plasticlove.png
+docs/
